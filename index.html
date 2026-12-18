@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><title>Epic Arena - Manajemen Rental PS</title>
 <meta name="claude:search" content="Aplikasi manajemen rental PlayStation dengan login owner dan admin. Mencatat sewa unit PS, penjualan makanan, minuman dan snack, laporan keuangan harian, bulanan, tahunan dengan grafik, serta target balik modal investasi. Tampilan gelap atau terang, cocok untuk tablet dan HP.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5b4bff"><link rel="icon" href="icon.svg">
 <style>
 :root{--bg:#f4f5f9;--card:#fff;--tx:#14162b;--mut:#6b7090;--ac:#5b4bff;--c1:#5b4bff;--c2:#22c1a0;--bd:#e3e5f0;--bad:#e5484d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1020;--card:#191a30;--tx:#eceefb;--mut:#9a9dc4;--bd:#2a2c4a;--ac:#8176ff;--c1:#8176ff;color-scheme:dark}}
@@ -107,4 +107,4 @@ function saveSet(){const pl=t=>t.split("\n").map(l=>l.split("|")).filter(a=>a[0]
  cfg={nama:$("#nm").value.trim()||"Epic Arena",logo:cfg.logo||"",invest:+$("#iv").value||0,bulan:Math.max(1,+$("#bl").value||1),pin:{owner:$("#po").value||"1234",admin:$("#pa").value||"0000"},units:pl($("#un").value).map(a=>({n:a[0].trim(),r:+a[1]})),menu:pl($("#mn").value).map(a=>({n:a[0].trim(),p:+a[1]}))};
  setCfg();toast("Pengaturan tersimpan");render(true)}
 init();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script></body></html>
