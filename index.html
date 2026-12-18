@@ -1,110 +1,65 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><title>Epic Arena - Manajemen Rental PS</title>
-<meta name="claude:search" content="Aplikasi manajemen rental PlayStation dengan login owner dan admin. Mencatat sewa unit PS, penjualan makanan, minuman dan snack, laporan keuangan harian, bulanan, tahunan dengan grafik, serta target balik modal investasi. Tampilan gelap atau terang, cocok untuk tablet dan HP.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5b4bff"><link rel="icon" href="icon.svg">
+<html lang="id"><head><meta charset="utf-8"><title>XPLAY - Manajemen Rental PS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f4f5f9;--card:#fff;--tx:#14162b;--mut:#6b7090;--ac:#5b4bff;--c1:#5b4bff;--c2:#22c1a0;--bd:#e3e5f0;--bad:#e5484d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1020;--card:#191a30;--tx:#eceefb;--mut:#9a9dc4;--bd:#2a2c4a;--ac:#8176ff;--c1:#8176ff;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0f1020;--card:#191a30;--tx:#eceefb;--mut:#9a9dc4;--bd:#2a2c4a;--ac:#8176ff;--c1:#8176ff;color-scheme:dark}
+:root{--bg:#f4f5f9;--card:#fff;--tx:#14162b;--mut:#6b7090;--ac:#5b4bff;--bd:#e3e5f0;--bad:#e5484d;--ok:#22c1a0;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1020;--card:#191a30;--tx:#eceefb;--mut:#9a9dc4;--bd:#2a2c4a;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
-#app{max-width:900px;margin:auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
+#app{max-width:960px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
-button,input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
-button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
-input,select,textarea{width:100%}textarea{min-height:90px}
-.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.k{font-size:12px;color:var(--mut)}.v{font-size:19px;font-weight:700}
-.bar{height:12px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c2)}
-.li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
-.neg{color:var(--bad)}.pos{color:var(--c2)}
-</style></head><body><div id="app"></div>
+button,input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}button.on{border-color:var(--ac);color:var(--ac);font-weight:700}
+input,select{width:100%}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.k{font-size:12px;color:var(--mut)}.v{font-size:20px;font-weight:800}
+.li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--ok);color:#fff;font-weight:700}.badge.busy{background:var(--bad)}
+.unit{border:1px solid var(--bd);border-radius:14px;padding:12px;background:var(--card)}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 0 1px var(--bd)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left}th{font-size:12px;color:var(--mut)}
+#printArea{display:none}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:10px;font-family:monospace;color:#000;background:#fff}}
+</style></head><body><div id="app"></div><div id="printArea"></div>
 <script>
-const DEF={nama:"Epic Arena",logo:"",invest:50000000,bulan:18,pin:{owner:"1234",admin:"0000"},
-units:[{n:"PS4 - 1",r:6000},{n:"PS4 - 2",r:6000},{n:"PS5 - 1",r:10000},{n:"PS5 - 2",r:10000}],
-menu:[{n:"Es Teh",p:5000},{n:"Kopi",p:8000},{n:"Mie Instan",p:10000},{n:"Air Mineral",p:4000},{n:"Keripik",p:6000},{n:"Roti Bakar",p:12000}]};
-let db=null,cfg=JSON.parse(JSON.stringify(DEF)),tx=[],role=null,tab="kasir",per="day",cart={},msg="";
+const DEF={nama:"XPLAY",logo:"",theme:"#5b4bff",mode:"light",pin:{owner:"1234",admin:"0000"},
+units:[{n:"PS4 - 1",type:"PS",mode:"jam",price:6000},{n:"PS4 - 2",type:"PS",mode:"jam",price:6000},{n:"PS5 - 1",type:"PS",mode:"jam",price:10000},{n:"Playbox - 1",type:"Playbox",mode:"12jam",price:50000},{n:"Playbox - 2",type:"Playbox",mode:"hari",price:80000}],
+menu:[{n:"Es Teh",p:5000,s:20},{n:"Kopi",p:8000,s:15},{n:"Mie Instan",p:10000,s:10},{n:"Air Mineral",p:4000,s:30},{n:"Keripik",p:6000,s:25}]};
+let cfg=JSON.parse(JSON.stringify(DEF)),tx=[],active=[],role=null,tab="kasir",per="day",cart={},msg="",lastReceipt="";
 const $=s=>document.querySelector(s),R=n=>(n<0?"-":"")+"Rp "+Math.round(Math.abs(n)).toLocaleString("id-ID");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
-const key=(t,m)=>{const d=new Date(t),y=d.getFullYear(),mo=pad(d.getMonth()+1);return m=="day"?`${y}-${mo}-${pad(d.getDate())}`:m=="month"?`${y}-${mo}`:`${y}`};
+const key=(t,m)=>{const d=new Date(t);return m=="day"?`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`:m=="month"?`${d.getFullYear()}-${pad(d.getMonth()+1)}`:`${d.getFullYear()}`};
 function keys(m){const n=m=="day"?14:m=="month"?12:5,o=[],d=new Date();for(let i=n-1;i>=0;i--){const x=new Date(d);if(m=="day")x.setDate(d.getDate()-i);else if(m=="month"){x.setDate(1);x.setMonth(d.getMonth()-i)}else x.setFullYear(d.getFullYear()-i);o.push(key(x.getTime(),m))}return o}
-function agg(m){const a={};keys(m).forEach(k=>a[k]={r:0,f:0,e:0,n:0});tx.forEach(t=>{const a2=a[key(t.t,m)];if(!a2)return;if(t.type=="rental")a2.r+=t.amt;else if(t.type=="fnb")a2.f+=t.amt;else a2.e+=t.amt;a2.n++});return a}
-function save(){try{localStorage.setItem("ea",JSON.stringify({tx,cfg}))}catch(e){}}
-function add(o){o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.t=Date.now();o.by=role;if(db)db.doc("tx/"+o.id).set(o).catch(()=>{});else{tx.push(o);save();render(true)}}
-function del(id){if(db)db.doc("tx/"+id).delete().catch(()=>{});else{tx=tx.filter(t=>t.id!=id);save();render(true)}}
-function setCfg(){if(db)db.doc("cfg/main").set(cfg).catch(()=>{});else save()}
-async function init(){
- try{db=await claude.use("db")}catch(e){db=null}
- if(db){
-  db.doc("cfg/main").onSnapshot(s=>{if(s.exists)cfg={...DEF,...s.data()};render()},()=>{});
-  db.collection("tx").onSnapshot(s=>{tx=s.docs.map(d=>d.data());render()},()=>{});
- }else{try{const s=JSON.parse(localStorage.getItem("ea")||"{}");if(s.tx)tx=s.tx;if(s.cfg)cfg=s.cfg}catch(e){}}
- render(true);
-}
-function render(force){
- const a=document.activeElement;if(!force&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
- const app=$("#app");
- if(!role){app.innerHTML=`<div class="card" style="max-width:380px;margin:12vh auto"><h1 class="row" style="gap:8px">${brand()}</h1><p class="k">Manajemen rental PS</p>
- <div class="row" style="margin-bottom:8px"><button id="ro" class="on" onclick="pickRole('owner')">Owner</button><button id="ra" onclick="pickRole('admin')">Admin</button></div>
- <input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key=='Enter')login()"><div class="neg" style="margin:6px 0">${esc(msg)}</div><button class="p" style="width:100%" onclick="login()">Masuk</button></div>`;window._r="owner";return}
+function save(){try{localStorage.setItem("xplay",JSON.stringify({tx,cfg,active}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("xplay")||"{}");if(s.tx)tx=s.tx;if(s.cfg)cfg={...DEF,...s.cfg};if(s.active)active=s.active}catch(e){}}
+function applyTheme(){document.documentElement.dataset.theme=cfg.mode||"light";document.documentElement.style.setProperty("--ac",cfg.theme||"#5b4bff")}
+function render(){
+ applyTheme();const app=$("#app");
+ if(!role){app.innerHTML=`<div class="card" style="max-width:380px;margin:10vh auto;text-align:center"><h1>🎮 ${esc(cfg.nama)}</h1><p class="k">Manajemen Rental PS & Playbox</p>
+ <div class="row" style="justify-content:center"><button id="ro" class="on" onclick="pickRole('owner')">Owner</button><button id="ra" onclick="pickRole('admin')">Admin</button></div>
+ <input id="pin" type="password" inputmode="numeric" placeholder="PIN" style="margin-top:10px" onkeydown="if(event.key=='Enter')login()"><div class="neg" style="margin:6px">${esc(msg)}</div><button class="p" style="width:100%" onclick="login()">Masuk</button></div>`;window._r="owner";return}
  const tabs=role=="owner"?[["dash","Dashboard"],["kasir","Kasir"],["riwayat","Riwayat"],["set","Pengaturan"]]:[["kasir","Kasir"],["riwayat","Riwayat"]];
  if(!tabs.some(t=>t[0]==tab))tab=tabs[0][0];
- app.innerHTML=`<div class="row sp" style="margin-bottom:10px"><h1 class="row" style="gap:8px">${brand()} <span class="k">(${role})</span></h1><button onclick="role=null;msg='';render(true)">Keluar</button></div>
- ${db?"":'<div class="card k">Mode lokal: data hanya tersimpan di perangkat ini.</div>'}
- <div class="row" style="margin-bottom:10px">${tabs.map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';render(true)">${t[1]}</button>`).join("")}</div><div id="v"></div>`;
+ app.innerHTML=`<div class="row sp"><h1>🎮 ${esc(cfg.nama)} <span class="k">(${role})</span></h1><div class="row"><button onclick="cfg.mode=cfg.mode=='dark'?'light':'dark';save();render()">${cfg.mode=='dark'?'☀️ Terang':'🌙 Gelap'}</button><button onclick="role=null;render()">Keluar</button></div></div>
+ <div class="row" style="margin:12px 0">${tabs.map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join("")}</div><div id="v"></div>`;
  ({dash,kasir,riwayat,set})[tab]();
 }
-function brand(){return (/^data:image\//.test(cfg.logo||"")?`<img src="${cfg.logo}" alt="" style="height:36px;width:36px;border-radius:8px;object-fit:cover">`:"🎮")+" "+esc(cfg.nama||"Epic Arena")}
-function pickLogo(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cfg.nama=$("#nm").value.trim()||cfg.nama;cfg.logo=c.toDataURL("image/png");setCfg();render(true)};im.onerror=()=>toast("Gambar tidak bisa dibaca");im.src=fr.result};fr.readAsDataURL(f)}
-function noLogo(){cfg.nama=$("#nm").value.trim()||cfg.nama;cfg.logo="";setCfg();render(true)}
 function pickRole(r){window._r=r;$("#ro").className=r=="owner"?"on":"";$("#ra").className=r=="admin"?"on":""}
-function login(){const r=window._r||"owner";if($("#pin").value===cfg.pin[r]){role=r;msg=""}else msg="PIN salah";render(true)}
+function login(){const r=window._r||"owner";if($("#pin").value===cfg.pin[r]){role=r;msg=""}else msg="PIN salah";render()}
+function labelPrice(u){return u.mode=="jam"?R(u.price)+"/jam":u.mode=="12jam"?R(u.price)+"/12 jam":R(u.price)+"/hari"}
 function kasir(){
  const v=$("#v");
- v.innerHTML=`<div class="card"><h2>Sewa PS</h2><div class="row"><select id="un" style="flex:2" onchange="calc()">${cfg.units.map((u,i)=>`<option value="${i}">${esc(u.n)} - ${R(u.r)}/jam</option>`).join("")}</select>
- <input id="jam" type="number" min="0.5" step="0.5" value="1" style="flex:1" oninput="calc()"></div><div class="row sp" style="margin-top:8px"><b id="tot"></b><button class="p" onclick="sewa()">Simpan sewa</button></div></div>
- <div class="card"><h2>Makanan, minuman dan snack</h2><div class="g">${cfg.menu.map((m,i)=>`<button onclick="addCart(${i})">${esc(m.n)}<br><span class="k">${R(m.p)}</span></button>`).join("")}</div>
- <div id="cart" style="margin-top:10px"></div></div>`;calc();cartR();
+ const unitsHtml=cfg.units.map((u,i)=>{
+  const act=active.find(a=>a.unit===i);
+  return `<div class="unit"><div class="row sp"><b>${esc(u.n)}</b><span class="badge ${act?"busy":""}">${act?"DIPAKAI":"TERSEDIA"}</span></div><div class="k">${u.type} - ${labelPrice(u)}</div>
+  ${act?`<div style="margin:8px 0"><b class="timer" data-start="${act.start}">00:00:00</b><div class="k">Mulai ${new Date(act.start).toLocaleTimeString("id-ID")}</div></div><button class="p" style="width:100%" onclick="stopSewa(${i})">Selesai & Bayar</button>`
+  :`<button class="p" style="width:100%;margin-top:8px" onclick="startSewa(${i})">▶ Mulai Sewa</button>`}</div>`
+ }).join("");
+ v.innerHTML=`<div class="card"><h2>🎮 Konsol - ${active.length} Dipakai / ${cfg.units.length-active.length} Tersedia</h2><div class="g">${unitsHtml}</div></div>
+ <div class="card"><h2>🍜 Makanan, Minuman & Snack</h2><div class="g">${cfg.menu.map((m,i)=>`<button ${m.s<=0?"disabled":""} onclick="addCart(${i})" style="${m.s<=0?"opacity:.4":""}">${esc(m.n)}<br><span class="k">${R(m.p)} • Stok: ${m.s}</span>${m.s<=0?"<br><b>HABIS</b>":""}</button>`).join("")}</div><div id="cart" style="margin-top:12px"></div></div>
+ <div class="card"><h2>🧾 Struk Terakhir</h2><div id="receiptBox">${lastReceipt||'<span class="k">Belum ada transaksi.</span>'}</div>${lastReceipt?'<button style="margin-top:8px" onclick="window.print()">🖨️ Print Struk</button>':''}</div>`;
+ cartR();startTimers();
 }
-function calc(){const u=cfg.units[+$("#un").value]||{r:0};$("#tot").textContent=R(u.r*(+$("#jam").value||0))}
-function sewa(){const u=cfg.units[+$("#un").value],j=+$("#jam").value;if(!u||!(j>0))return;add({type:"rental",desc:`Sewa ${u.n} ${j} jam`,amt:Math.round(u.r*j)});toast("Sewa tersimpan")}
-function addCart(i){cart[i]=(cart[i]||0)+1;cartR()}
-function cartR(){const ks=Object.keys(cart).filter(i=>cart[i]>0&&cfg.menu[i]);const t=ks.reduce((s,i)=>s+cfg.menu[i].p*cart[i],0);
- $("#cart").innerHTML=ks.length?ks.map(i=>`<div class="li"><span>${esc(cfg.menu[i].n)} x${cart[i]}</span><span><button onclick="cart[${i}]--;cartR()">-</button> ${R(cfg.menu[i].p*cart[i])}</span></div>`).join("")+`<div class="row sp" style="margin-top:8px"><b>${R(t)}</b><button class="p" onclick="bayar()">Bayar</button></div>`:'<span class="k">Ketuk item untuk menambah pesanan.</span>'}
-function bayar(){const ks=Object.keys(cart).filter(i=>cart[i]>0&&cfg.menu[i]);if(!ks.length)return;add({type:"fnb",desc:ks.map(i=>`${cfg.menu[i].n} x${cart[i]}`).join(", "),amt:ks.reduce((s,i)=>s+cfg.menu[i].p*cart[i],0)});cart={};cartR();toast("Pesanan dibayar")}
-function toast(m){const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 16px;border-radius:20px";document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
-function riwayat(){
- const today=key(Date.now(),"day"),l=tx.filter(t=>role=="owner"||key(t.t,"day")==today).sort((a,b)=>b.t-a.t).slice(0,100);
- $("#v").innerHTML=(role=="owner"?`<div class="card"><h2>Catat pengeluaran</h2><div class="row"><input id="ed" placeholder="Keterangan (listrik, gaji, stok)" style="flex:2"><input id="ea" type="number" placeholder="Jumlah" style="flex:1"><button class="p" onclick="exp()">Simpan</button></div></div>`:"")+
- `<div class="card"><h2>${role=="owner"?"Transaksi terbaru":"Transaksi hari ini"}</h2>${l.map(t=>{const d=new Date(t.t);return `<div class="li"><span>${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())} - ${esc(t.desc)}</span><span class="${t.type=="exp"?"neg":"pos"}">${t.type=="exp"?"-":""}${R(t.amt)} ${role=="owner"?`<button onclick="if(confirm('Hapus transaksi ini?'))del('${esc(t.id)}')">x</button>`:""}</span></div>`}).join("")||'<span class="k">Belum ada transaksi.</span>'}</div>`}
-function exp(){const d=$("#ed").value.trim(),a=+$("#ea").value;if(!d||!(a>0))return;add({type:"exp",desc:"Pengeluaran: "+d,amt:a});render(true)}
-function bars(ks,ag){const W=340,H=130,mx=Math.max(1,...ks.map(k=>ag[k].r+ag[k].f)),bw=W/ks.length;let s=`<svg viewBox="0 0 ${W} ${H+16}" width="100%">`;
- ks.forEach((k,i)=>{const r=ag[k].r/mx*H,f=ag[k].f/mx*H,x=i*bw+2;s+=`<rect x="${x}" y="${H-r}" width="${bw-4}" height="${r}" fill="var(--c1)"/><rect x="${x}" y="${H-r-f}" width="${bw-4}" height="${f}" fill="var(--c2)"/><text x="${x+bw/2-2}" y="${H+12}" font-size="8" text-anchor="middle" fill="var(--mut)">${k.slice(per=="day"?8:per=="month"?5:0)}</text>`});return s+"</svg>"}
-function line(ks,ag){let c=0;const v=ks.map(k=>c+=ag[k].r+ag[k].f-ag[k].e),mn=Math.min(0,...v),mx=Math.max(1,...v),W=340,H=110;
- const p=v.map((y,i)=>`${(i+.5)*W/v.length},${H-(y-mn)/(mx-mn)*H}`).join(" "),z=H-(0-mn)/(mx-mn)*H;
- return `<svg viewBox="0 0 ${W} ${H+4}" width="100%"><line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--bd)"/><polyline points="${p}" fill="none" stroke="var(--c2)" stroke-width="2.5"/></svg>`}
-function dash(){
- const ks=keys(per),ag=agg(per),cur=ag[ks[ks.length-1]],pre=ag[ks[ks.length-2]],inc=cur.r+cur.f,pinc=pre.r+pre.f,gr=pinc?((inc-pinc)/pinc*100).toFixed(1):null;
- const net=tx.reduce((s,t)=>s+(t.type=="exp"?-t.amt:t.amt),0),pr=Math.max(0,Math.min(100,net/cfg.invest*100));
- const first=tx.length?Math.min(...tx.map(t=>t.t)):Date.now(),mths=Math.max(1,(Date.now()-first)/2629800000),avg=net/mths,sisa=net>=cfg.invest?0:avg>0?(cfg.invest-net)/avg:null,need=cfg.invest/cfg.bulan;
- const lbl={day:"Hari ini",month:"Bulan ini",year:"Tahun ini"}[per];
- $("#v").innerHTML=`<div class="row" style="margin-bottom:10px">${[["day","Harian"],["month","Bulanan"],["year","Tahunan"]].map(p=>`<button class="${per==p[0]?"on":""}" onclick="per='${p[0]}';render(true)">${p[1]}</button>`).join("")}</div>
- <div class="g" style="margin-bottom:12px">${[["Pendapatan "+lbl.toLowerCase(),R(inc)],["Sewa PS",R(cur.r)],["Makanan dan minuman",R(cur.f)],["Pengeluaran",R(cur.e)],["Laba bersih",R(inc-cur.e)],["Pertumbuhan",gr===null?"-":(gr>0?"+":"")+gr+"%"]].map(x=>`<div class="card" style="margin:0"><div class="k">${x[0]}</div><div class="v">${x[1]}</div></div>`).join("")}</div>
- <div class="card"><h2>Pendapatan <span class="k">(<span style="color:var(--c1)">sewa</span> dan <span style="color:var(--c2)">F&amp;B</span>)</span></h2>${bars(ks,ag)}</div>
- <div class="card"><h2>Pertumbuhan laba bersih kumulatif</h2>${line(ks,ag)}</div>
- <div class="card"><h2>Investasi dan balik modal</h2><div class="row sp"><span>Nilai investasi</span><b>${R(cfg.invest)}</b></div><div class="row sp"><span>Target balik modal</span><b>${cfg.bulan} bulan</b></div><div class="row sp"><span>Laba bersih per bulan yang dibutuhkan</span><b>${R(need)}</b></div>
- <div class="bar" style="margin:10px 0"><i style="width:${pr}%"></i></div><div class="row sp"><span>Terkumpul ${R(net)} (${pr.toFixed(1)}%)</span><b>${net>=cfg.invest?"Sudah balik modal 🎉":sisa===null?"Estimasi belum tersedia":"Estimasi sisa ±"+Math.ceil(sisa)+" bulan"}</b></div>
- <p class="k">Estimasi dihitung dari rata-rata laba bersih per bulan sejak transaksi pertama.</p></div>`}
-function set(){
- $("#v").innerHTML=`<div class="card"><h2>Identitas usaha</h2><input id="nm" value="${esc(cfg.nama)}" placeholder="Nama usaha"><div class="row" style="margin-top:8px"><input type="file" accept="image/*" onchange="pickLogo(this.files[0])" style="flex:1"><button onclick="noLogo()">Hapus logo</button></div><p class="k">Logo otomatis dikecilkan. Nama tersimpan lewat tombol Simpan pengaturan.</p></div><div class="card"><h2>Investasi</h2><div class="row"><input id="iv" type="number" value="${cfg.invest}" style="flex:2"><input id="bl" type="number" value="${cfg.bulan}" style="flex:1"></div><p class="k">Nilai investasi (Rp) dan target balik modal (bulan).</p></div>
- <div class="card"><h2>Unit PS dan tarif per jam</h2><textarea id="un">${esc(cfg.units.map(u=>u.n+"|"+u.r).join("\n"))}</textarea><p class="k">Satu baris: nama|tarif</p></div>
- <div class="card"><h2>Menu makanan, minuman, snack</h2><textarea id="mn">${esc(cfg.menu.map(m=>m.n+"|"+m.p).join("\n"))}</textarea><p class="k">Satu baris: nama|harga</p></div>
- <div class="card"><h2>PIN login</h2><div class="row"><input id="po" placeholder="PIN owner" value="${esc(cfg.pin.owner)}"><input id="pa" placeholder="PIN admin" value="${esc(cfg.pin.admin)}"></div></div>
- <button class="p" onclick="saveSet()">Simpan pengaturan</button>`}
-function saveSet(){const pl=t=>t.split("\n").map(l=>l.split("|")).filter(a=>a[0].trim()&&+a[1]>0);
- cfg={nama:$("#nm").value.trim()||"Epic Arena",logo:cfg.logo||"",invest:+$("#iv").value||0,bulan:Math.max(1,+$("#bl").value||1),pin:{owner:$("#po").value||"1234",admin:$("#pa").value||"0000"},units:pl($("#un").value).map(a=>({n:a[0].trim(),r:+a[1]})),menu:pl($("#mn").value).map(a=>({n:a[0].trim(),p:+a[1]}))};
- setCfg();toast("Pengaturan tersimpan");render(true)}
-init();
-</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script></body></html>
+function startTimers(){document.querySelectorAll(".timer").forEach(el=>{const s=+el.dataset.start;const upd=()=>{const
