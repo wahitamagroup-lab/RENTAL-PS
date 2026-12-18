@@ -1,0 +1,12 @@
+{
+  "name": "Epic Arena - Manajemen Rental PS",
+  "short_name": "Epic Arena",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1020",
+  "theme_color": "#5b4bff",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
