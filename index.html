@@ -76,22 +76,24 @@ function selBg(i){ui.bi=i;ui.bauto=false;saveUI();applyUI();render(true)}
 function delBg(i){if(!ask("b"+i))return;ui.bgs.splice(i,1);if(ui.bi>=ui.bgs.length)ui.bi=ui.bgs.length-1;saveUI();applyUI();render(true)}
 function autoBg(c){ui.bauto=c;saveUI();applyUI();render(true)}
 /* ===== Umum ===== */
-function brand(){return (/^data:image\//.test(cfg.logo||"")?`<img src="${cfg.logo}" alt="" style="height:38px;width:38px;border-radius:10px;object-fit:cover">`:"🎮")+" "+esc(cfg.nama||"xplay")}
+function brand(big){const ok=/^data:image\//.test(cfg.logo||"");return (ok?`<img src="${cfg.logo}" alt="" style="height:${big?130:46}px;max-width:${big?"100%":"150px"};width:auto;border-radius:${big?12:8}px;object-fit:contain">`:"🎮")+(ok&&cfg.logoOnly?"":" "+esc(cfg.nama||"xplay"))}
+function logoOnly(c){op("set","cfg/main",{...cfg,nama:$("#nm").value.trim()||cfg.nama,logoOnly:c})}
 function chip(){if(!db)return'<span class="chip">💾 Lokal</span>';if(!navigator.onLine)return`<span class="chip w">○ Offline${q.length?" - "+q.length+" menunggu":""}</span>`;return q.length?`<span class="chip w">⏳ Sinkron ${q.length}</span>`:'<span class="chip ok">● Online</span>'}
 function toast(m){const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 18px;border-radius:22px;z-index:9";document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
 function ask(k){if(cf!=k){cf=k;render(true);setTimeout(()=>{if(cf==k){cf=null;render(true)}},3000);return false}cf=null;return true}
 function render(force){
  const a=document.activeElement;if(!force&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
  const app=$("#app");
- if(!role){app.innerHTML=`<div class="card" style="max-width:380px;margin:10vh auto"><h1 class="row" style="gap:10px">${brand()}</h1><p class="k">Manajemen rental PS</p><div class="row" style="margin-bottom:8px">${chip()}</div>
+ if(!role){app.innerHTML=`<div class="card" style="max-width:380px;margin:10vh auto"><h1 class="row" style="gap:10px;justify-content:center;text-align:center">${brand(1)}</h1><p class="k" style="text-align:center">Manajemen rental PS</p><div class="row" style="margin-bottom:8px">${chip()}</div>
  <div class="row" style="margin-bottom:8px"><button id="ro" class="on" style="flex:1" onclick="pickRole('owner')">Owner</button><button id="ra" style="flex:1" onclick="pickRole('admin')">Admin</button></div>
  <input id="pin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key=='Enter')login()"><div class="neg" style="margin:6px 0">${esc(msg)}</div><button class="p" style="width:100%" onclick="login()">Masuk</button></div>`;window._r="owner";return}
  const tabs=role=="owner"?[["dash","📊 Dashboard"],["kasir","🎮 Kasir"],["riwayat","🧾 Riwayat"],["set","⚙️ Pengaturan"]]:[["kasir","🎮 Kasir"],["riwayat","🧾 Riwayat"]];
  if(!tabs.some(t=>t[0]==tab))tab=tabs[0][0];
- app.innerHTML=`<div class="card"><div class="row sp"><h1 class="row" style="gap:10px">${brand()}</h1><div class="row">${chip()}<span class="chip">${role=="owner"?"Owner":"Admin"}</span><button onclick="role=null;msg='';ed=null;render(true)">Keluar</button></div></div></div>
+ app.innerHTML=`<div class="card"><div class="row sp"><h1 class="row" style="gap:10px">${brand()}</h1><div class="row">${chip()}<span class="chip">${role=="owner"?"Owner":"Admin"}</span><button onclick="logout()">Keluar</button></div></div></div>
  <div class="row tabs" style="margin-bottom:12px">${tabs.map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';ed=null;render(true)">${t[1]}</button>`).join("")}</div><div id="v"></div>`;
  ({dash,kasir,riwayat,set})[tab]();
 }
+function logout(){role=null;msg="";ed=null;render(true)}
 function pickRole(r){window._r=r;$("#ro").className=r=="owner"?"on":"";$("#ra").className=r=="admin"?"on":""}
 function login(){const r=window._r||"owner";if($("#pin").value===cfg.pin[r]){role=r;msg=""}else msg="PIN salah";render(true)}
 /* ===== Kasir ===== */
@@ -139,7 +141,7 @@ function unitRows(){return ed.map((u,i)=>`<div class="row" style="margin-bottom:
 function readU(){if(!ed)return;const n=document.querySelectorAll(".un"),t=document.querySelectorAll(".ut"),r=document.querySelectorAll(".ur");n.forEach((e,i)=>{if(ed[i]){ed[i].n=e.value;ed[i].t=t[i].value;ed[i].r=+r[i].value||0}})}
 function addU(){readU();ed.push({id:"n"+Date.now().toString(36),n:"PS4 - "+(ed.length+1),t:"PS4",r:6000});render(true)}
 function delU(i){readU();if(ss[ed[i].id]){toast("Unit sedang dipakai");return}if(ask("u"+i)){ed.splice(i,1);render(true)}}
-function pickLogo(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,160/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const n=$("#nm").value.trim();op("set","cfg/main",{...cfg,nama:n||cfg.nama,logo:c.toDataURL("image/png")})};im.onerror=()=>toast("Gambar tidak bisa dibaca");im.src=fr.result};fr.readAsDataURL(f)}
+function pickLogo(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,440/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const n=$("#nm").value.trim();op("set","cfg/main",{...cfg,nama:n||cfg.nama,logo:(p=>p.length<140000?p:c.toDataURL("image/jpeg",.9))(c.toDataURL("image/png"))})};im.onerror=()=>toast("Gambar tidak bisa dibaca");im.src=fr.result};fr.readAsDataURL(f)}
 function noLogo(){op("set","cfg/main",{...cfg,nama:$("#nm").value.trim()||cfg.nama,logo:""})}
 function set(){
  if(!ed)ed=clone(cfg.units);
@@ -147,14 +149,14 @@ function set(){
  <div class="row" style="margin-bottom:10px">${[["auto","Otomatis"],["light","Terang"],["dark","Gelap"]].map(m=>`<button style="flex:1" class="${ui.mode==m[0]?"on":""}" onclick="setMode('${m[0]}')">${m[1]}</button>`).join("")}</div>
  <label class="row" style="margin-bottom:10px"><input type="checkbox" style="width:auto;min-height:0" ${ui.auto?"checked":""} onchange="autoTh(this.checked)"> Ganti warna otomatis setiap hari</label>
  <h2>Gambar latar</h2><div class="row" style="margin-bottom:10px">${ui.bgs.map((b,i)=>`<div style="position:relative"><button onclick="selBg(${i})" style="width:72px;height:72px;padding:0;min-height:0;border-radius:12px;background:url('${b}') center/cover;border:3px solid ${!ui.bauto&&ui.bi==i?"var(--tx)":"transparent"}"></button><button onclick="delBg(${i})" style="position:absolute;top:-6px;right:-6px;min-height:0;padding:2px 7px;border-radius:99px">${cf=="b"+i?"Hapus?":"x"}</button></div>`).join("")}</div><div class="row"><input type="file" accept="image/*" onchange="pickBg(this.files[0])" style="flex:1"><button onclick="noBg()">Pakai warna saja</button></div><label class="row" style="margin-top:10px"><input type="checkbox" style="width:auto;min-height:0" ${ui.bauto?"checked":""} onchange="autoBg(this.checked)"> Ganti gambar otomatis setiap hari</label><p class="k">Tambah hingga 6 gambar. Gambar dikecilkan otomatis dan hanya tersimpan di perangkat ini.</p></div>
- <div class="card"><h2>Identitas usaha</h2><input id="nm" value="${esc(cfg.nama)}" placeholder="Nama usaha"><div class="row" style="margin-top:8px"><input type="file" accept="image/*" onchange="pickLogo(this.files[0])" style="flex:1"><button onclick="noLogo()">Hapus logo</button></div></div>
+ <div class="card"><h2>Identitas usaha</h2><input id="nm" value="${esc(cfg.nama)}" placeholder="Nama usaha"><div class="row" style="margin-top:8px"><input type="file" accept="image/*" onchange="pickLogo(this.files[0])" style="flex:1"><button onclick="noLogo()">Hapus logo</button></div><label class="row" style="margin-top:8px"><input type="checkbox" style="width:auto;min-height:0" ${cfg.logoOnly?"checked":""} onchange="logoOnly(this.checked)"> Logo sudah memuat nama usaha (sembunyikan tulisan nama)</label></div>
  <div class="card"><h2>Unit PS</h2>${unitRows()}<button onclick="addU()" style="width:100%">+ Tambah unit</button><p class="k">Nama, jenis konsol, dan tarif per jam. Unit yang sedang dipakai tidak bisa dihapus.</p></div>
  <div class="card"><h2>Menu makanan, minuman, snack</h2><textarea id="mn">${esc(cfg.menu.map(m=>m.n+"|"+m.p).join("\n"))}</textarea><p class="k">Satu baris: nama|harga</p></div>
  <div class="card"><h2>PIN login</h2><div class="row"><input id="po" placeholder="PIN owner" value="${esc(cfg.pin.owner)}"><input id="pa" placeholder="PIN admin" value="${esc(cfg.pin.admin)}"></div></div>
  ${db?"":`<div class="card"><h2>Cadangan data</h2><div class="row"><button onclick="exportData()" style="flex:1">Unduh cadangan</button><input type="file" accept="application/json" onchange="importData(this.files[0])" style="flex:1"></div><p class="k">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala.</p></div>`}<button class="p" style="width:100%" onclick="saveSet()">Simpan pengaturan</button>`}
 function saveSet(){readU();const pl=t=>t.split("\n").map(l=>l.split("|")).filter(a=>a[0].trim()&&+a[1]>0);
  const units=ed.filter(u=>u.n.trim()&&u.r>0).map(u=>({id:u.id,n:u.n.trim(),t:u.t,r:u.r}));ed=null;
- op("set","cfg/main",{nama:$("#nm").value.trim()||"xplay",logo:cfg.logo||"",pin:{owner:$("#po").value||"1234",admin:$("#pa").value||"0000"},units,menu:pl($("#mn").value).map(a=>({n:a[0].trim(),p:+a[1]}))});toast("Pengaturan tersimpan")}
+ op("set","cfg/main",{nama:$("#nm").value.trim()||"xplay",logo:cfg.logo||"",logoOnly:!!cfg.logoOnly,pin:{owner:$("#po").value||"1234",admin:$("#pa").value||"0000"},units,menu:pl($("#mn").value).map(a=>({n:a[0].trim(),p:+a[1]}))});toast("Pengaturan tersimpan")}
 function exportData(){const b=new Blob([JSON.stringify({tx,cfg,ss})],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="xplay-cadangan-"+key(Date.now(),"day")+".json";document.body.appendChild(a);a.click();a.remove()}
 function importData(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!Array.isArray(d.tx))throw 0;tx=d.tx;ss=d.ss||{};cfg={...DEF,...(d.cfg||{})};ids();save();render(true);toast("Cadangan dipulihkan")}catch(e){toast("File cadangan tidak valid")}};fr.readAsText(f)}
 init();setInterval(tick,1000);
